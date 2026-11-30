@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The New Old Bakehouse | Broadstairs Bakery & Tea Room</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sage: #93B48B;
+      --forest: #1F3326;
+      --ivory: #FAF6EE;
+      --cream: #F2E9D8;
+      --gold: #C49A45;
+      --wood: #5C4033;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--ivory);
+      color: var(--forest);
+      margin: 0;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-serif-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    .page-view { display: none; animation: fadeIn 0.35s ease; }
+    .page-view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .nav-link.active {
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: var(--gold);
+      text-underline-offset: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Scroll Progress Bar -->
+  <div class="fixed inset-x-0 top-0 z-50 h-[3px] bg-transparent">
+    <div id="scroll-progress" class="h-full bg-[#C49A45] transition-all duration-75" style="width: 0%"></div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="fixed inset-x-0 top-0 z-40 border-b border-[#1F3326]/10 bg-[#FAF6EE]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="#home" onclick="navigate('home')" class="flex items-center gap-3">
+        <!-- Faithful BH Circular Crest SVG -->
+        <svg viewBox="0 0 240 240" class="h-11 w-11 rounded-full border border-[#1F3326]/15 shadow-sm" aria-label="BH The New Old Bakehouse Crest">
+          <rect width="240" height="240" rx="120" fill="#93B48B" />
+          <path d="M 38 92 A 86 86 0 0 1 202 92" fill="none" stroke="#1F3326" stroke-width="5.5" />
+          <path d="M 48 92 A 76 76 0 0 1 192 92" fill="none" stroke="#1F3326" stroke-width="4" />
+          <path d="M 38 148 A 86 86 0 0 0 202 148" fill="none" stroke="#1F3326" stroke-width="5.5" />
+          <path d="M 48 148 A 76 76 0 0 0 192 148" fill="none" stroke="#1F3326" stroke-width="4" />
+          <text x="20" y="140" font-family="Georgia, serif" font-size="64" font-weight="700" fill="#1F3326">B</text>
+          <text x="172" y="140" font-family="Georgia, serif" font-size="64" font-weight="700" fill="#1F3326">H</text>
+          <g stroke="#1F3326" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M80 96 L80 142 L122 142" />
+            <path d="M80 96 C84 82, 102 82, 106 96 C110 86, 124 86, 126 98" />
+            <path d="M90 110 L114 110 M90 118 L114 118" />
+            <path d="M96 84 C94 64, 118 64, 116 86" />
+            <path d="M126 112 L130 142 L156 142 L160 112 Z" />
+            <path d="M123 112 C121 96, 165 96, 163 112" />
+            <path d="M130 98 C132 82, 154 80, 146 70" />
+          </g>
+          <text x="120" y="164" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#1F3326">The New Old</text>
+          <text x="120" y="182" text-anchor="middle" font-family="Georgia, serif" font-size="18" font-weight="700" fill="#1F3326">Bakehouse</text>
+        </svg>
+        <div>
+          <span class="block font-serif-display text-lg font-semibold leading-tight text-[#1F3326]">The New Old Bakehouse</span>
+          <span class="block text-[10px] uppercase tracking-[0.22em] text-[#5C4033]">Broadstairs · Kent</span>
+        </div>
+      </a>
+
+      <nav class="hidden items-center gap-4 lg:flex text-sm">
+        <a href="#home" data-route="home" onclick="navigate('home')" class="nav-link active">Home</a>
+        <a href="#our-story" data-route="our-story" onclick="navigate('our-story')" class="nav-link">Our Story</a>
+        <a href="#menu" data-route="menu" onclick="navigate('menu')" class="nav-link">Menu</a>
+        <a href="#bakery-collection" data-route="bakery-collection" onclick="navigate('bakery-collection')" class="nav-link">Signature Collection</a>
+        <a href="#afternoon-tea" data-route="afternoon-tea" onclick="navigate('afternoon-tea')" class="nav-link">Afternoon Tea</a>
+        <a href="#catering" data-route="catering" onclick="navigate('catering')" class="nav-link">Catering</a>
+        <a href="#gallery" data-route="gallery" onclick="navigate('gallery')" class="nav-link">Gallery</a>
+        <a href="#visit-us" data-route="visit-us" onclick="navigate('visit-us')" class="nav-link">Visit Us</a>
+        <a href="tel:+441843867398" class="rounded-full bg-[#1F3326] px-4 py-2 text-xs font-semibold text-[#FAF6EE] hover:bg-[#5C4033]">01843 867398</a>
+      </nav>
+
+      <button onclick="toggleMobileMenu(true)" class="rounded-full border border-[#1F3326]/20 px-3 py-1.5 text-xs font-semibold lg:hidden">Menu</button>
+    </div>
+  </header>
+
+  <!-- Full-Screen Mobile Menu -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 hidden flex-col justify-between bg-[#1F3326] p-6 text-[#FAF6EE]">
+    <div class="flex items-center justify-between">
+      <span class="font-serif-display text-2xl">The New Old Bakehouse</span>
+      <button onclick="toggleMobileMenu(false)" class="rounded-full border border-white/25 px-3 py-1 text-sm">Close</button>
+    </div>
+    <div class="flex flex-col gap-3">
+      <a href="#home" onclick="navigate('home'); toggleMobileMenu(false)" class="font-serif-display text-3xl">Home</a>
+      <a href="#our-story" onclick="navigate('our-story'); toggleMobileMenu(false)" class="font-serif-display text-3xl">Our Story</a>
+      <a href="#menu" onclick="navigate('menu'); toggleMobileMenu(false)" class="font-serif-display text-3xl">Menu</a>
+      <a href="#bakery-collection" onclick="navigate('bakery-collection'); toggleMobileMenu(false)" class="font-serif-display text-3xl">Signature Collection</a>
+      <a href="#afternoon-tea" onclick="navigate('afternoon-tea'); toggleMobileMenu(false)" class="font-serif-display text-3xl">Afternoon Tea</a>
+      <a href="#catering" onclick="navigate('catering'); toggleMobileMenu(false)" class="font-serif-display text-3xl">Catering & Events</a>
+      <a href="#gallery" onclick="navigate('gallery'); toggleMobileMenu(false)" class="font-serif-display text-3xl">Gallery</a>
+      <a href="#visit-us" onclick="navigate('visit-us'); toggleMobileMenu(false)" class="font-serif-display text-3xl">Visit Us</a>
+    </div>
+    <p class="text-xs text-[#F2E9D8]/75">15 High Street, Broadstairs, Kent CT10 1LP · 01843 867398</p>
+  </div>
+
+  <main class="pt-[69px]">
+
+    <!-- 1. HOME PAGE -->
+    <section id="page-home" class="page-view active">
+      <!-- 3D Hero -->
+      <div class="relative flex min-h-[88vh] items-center overflow-hidden bg-[#1F3326] text-[#FAF6EE]">
+        <canvas id="hero-3d-canvas" class="absolute inset-0 h-full w-full"></canvas>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1F3326]/90 via-[#1F3326]/55 to-transparent"></div>
+        <div class="relative z-10 mx-auto max-w-7xl px-6 py-20">
+          <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[#C49A45]">A Taste of Tradition · A World of Experience</p>
+          <h1 class="mt-4 max-w-3xl font-serif-display text-5xl font-semibold leading-[1.05] sm:text-7xl">
+            Where Tradition Meets Every Delicious Moment.
+          </h1>
+          <p class="mt-5 max-w-xl text-base leading-relaxed text-[#F2E9D8]/90 sm:text-lg">
+            Freshly baked goodness, homemade favourites and a warm welcome in the heart of Broadstairs.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-4">
+            <button onclick="navigate('menu')" class="rounded-full bg-[#C49A45] px-7 py-3.5 text-sm font-semibold text-[#1F3326] hover:bg-[#FAF6EE] transition">
+              Explore Our Menu
+            </button>
+            <button onclick="navigate('visit-us')" class="rounded-full border border-[#FAF6EE]/45 px-7 py-3.5 text-sm font-semibold text-[#FAF6EE] hover:bg-white/10 transition">
+              Visit Our Bakehouse
+            </button>
+          </div>
+          <p class="mt-6 text-xs text-[#93B48B]">Interactive 3D Bakery Scene · Move your mouse to explore</p>
+        </div>
+      </div>
+
+      <!-- Section A: Art of Baking -->
+      <div class="bg-[#FAF6EE] py-20">
+        <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-2">
+          <div class="overflow-hidden rounded-3xl bg-[#F2E9D8] p-8 shadow-sm">
+            <img src="images/loaves-basket.jpg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" class="h-80 w-full rounded-2xl object-cover" alt="Freshly baked bread" />
+            <div class="hidden h-80 w-full flex-col items-center justify-center rounded-2xl border border-[#1F3326]/10 bg-[#93B48B]/20 p-6 text-center">
+              <span class="text-xs font-semibold uppercase tracking-widest text-[#5C4033]">From 6:00am Daily</span>
+              <p class="mt-2 font-serif-display text-3xl font-semibold">Speciality Spelt Bread & Loaves</p>
+              <p class="mt-2 text-xs text-[#1F3326]/70">Drop your photo at <code>images/loaves-basket.jpg</code></p>
+            </div>
+          </div>
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-[0.28em] text-[#5C4033]">Bakery Opens 6:00am</span>
+            <h2 class="mt-2 font-serif-display text-4xl font-semibold sm:text-5xl">Freshly Baked. Every Single Day.</h2>
+            <p class="mt-4 text-base leading-relaxed text-[#1F3326]/80">
+              Located at the bottom end of Broadstairs High Street just feet from the harbour, everything we serve is produced in-house—from our daily favourite speciality spelt bread to handmade pies, quiches, and classic British cakes.
+            </p>
+            <button onclick="navigate('bakery-collection')" class="mt-6 border-b border-[#C49A45] pb-1 text-sm font-semibold">
+              Explore 3D Spelt Loaf →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section B: Signature Collection -->
+      <div class="bg-[#F2E9D8] py-20">
+        <div class="mx-auto max-w-7xl px-6">
+          <span class="text-xs font-semibold uppercase tracking-[0.28em] text-[#5C4033]">Signature Favourites</span>
+          <h2 class="mt-2 font-serif-display text-4xl font-semibold sm:text-5xl">Our Signature Collection</h2>
+          <div id="home-signature-grid" class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+        </div>
+      </div>
+
+      <!-- Section C: Afternoon Tea -->
+      <div class="bg-[#1F3326] py-20 text-[#FAF6EE]">
+        <div class="mx-auto grid max-w-7xl items-center gap-10 px-6 lg:grid-cols-2">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-[0.28em] text-[#C49A45]">Tea Room · £15.95 Afternoon Tea · £5.50 Cream Tea</span>
+            <h2 class="mt-3 font-serif-display text-4xl font-semibold sm:text-5xl">Slow Down. Enjoy Something Special.</h2>
+            <p class="mt-4 text-[#F2E9D8]/85">
+              Choose your sandwich, roll or baguette, a homebaked cake from our counter, a freshly prepared scone with jam and clotted cream, and a pot of tea or freshly ground coffee.
+            </p>
+            <button onclick="navigate('afternoon-tea')" class="mt-7 rounded-full bg-[#C49A45] px-7 py-3.5 text-sm font-semibold text-[#1F3326]">
+              Discover Afternoon Tea
+            </button>
+          </div>
+          <div class="rounded-3xl border border-white/15 bg-[#93B48B]/15 p-10 text-center">
+            <p class="font-serif-display text-3xl text-[#C49A45]">Traditional Afternoon Tea — £15.95</p>
+            <p class="mt-2 text-sm text-[#F2E9D8]/80">Cream Tea — £5.50 · Tea Room Open Daily from 8:00am</p>
+            <p class="mt-4 text-xs text-[#93B48B]">🐾 Dogs are always welcome to join you inside</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section D, E, F: Warm Welcome, Broadstairs Story & Final CTA -->
+      <div class="bg-[#FAF6EE] py-20">
+        <div class="mx-auto grid max-w-7xl gap-8 px-6 md:grid-cols-2">
+          <div class="rounded-3xl bg-[#F2E9D8] p-10">
+            <h2 class="font-serif-display text-3xl font-semibold">More Than a Bakery. A Place to Feel at Home.</h2>
+            <p class="mt-3 text-sm leading-relaxed text-[#1F3326]/80">
+              Owned and managed by Maria Goldfinch since May 2023, our friendly team welcomes neighbours, seaside visitors, and four-legged friends seven days a week.
+            </p>
+          </div>
+          <div class="rounded-3xl bg-[#93B48B]/20 p-10">
+            <h2 class="font-serif-display text-3xl font-semibold">A Little Taste of Broadstairs.</h2>
+            <p class="mt-3 text-sm leading-relaxed text-[#1F3326]/80">
+              Just steps from Broadstairs Harbour and sandy beaches at 15 High Street—ideal for a 6am loaf, morning coffee, lighter lunch, or seaside cream tea.
+            </p>
+          </div>
+        </div>
+        <div class="mx-auto mt-16 max-w-2xl px-6 text-center">
+          <h2 class="font-serif-display text-4xl font-semibold sm:text-5xl">Your Next Favourite Moment Starts Here.</h2>
+          <div class="mt-7 flex justify-center gap-4">
+            <button onclick="navigate('menu')" class="rounded-full bg-[#1F3326] px-7 py-3 text-sm font-semibold text-[#FAF6EE]">Explore Our Menu</button>
+            <button onclick="navigate('visit-us')" class="rounded-full border border-[#1F3326] px-7 py-3 text-sm font-semibold">Find Us</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. OUR STORY -->
+    <section id="page-our-story" class="page-view py-20">
+      <div class="mx-auto max-w-6xl px-6">
+        <span class="text-xs font-semibold uppercase tracking-[0.28em] text-[#5C4033]">Broadstairs Heritage</span>
+        <h1 class="mt-3 font-serif-display text-5xl font-semibold sm:text-6xl">Our Story & Maria’s Journey</h1>
+        <p class="mt-5 max-w-3xl text-lg text-[#1F3326]/80">
+          Maria Goldfinch originally worked inside the bakehouse before taking over as owner and manager in <strong>May 2023</strong>. With her dedicated team, everything continues to be produced in-house at 15 High Street.
+        </p>
+        <blockquote class="mt-8 rounded-3xl border-l-4 border-[#C49A45] bg-[#F2E9D8] p-8 font-serif-display text-2xl italic text-[#1F3326]">
+          “I initially worked at the bakery after which I made the decision to take on the business as my own. I am delighted that the business is such an integral part of the community.”
+          <footer class="mt-3 text-sm font-sans not-italic font-semibold text-[#5C4033]">— Maria Goldfinch, Owner & Manager</footer>
+        </blockquote>
+        <div class="mt-12 grid gap-6 md:grid-cols-4">
+          <div class="rounded-2xl bg-white p-6 shadow-sm">
+            <span class="text-xs font-bold uppercase text-[#C49A45]">Broadstairs Roots</span>
+            <h3 class="mt-2 font-serif-display text-2xl font-semibold">15 High Street</h3>
+            <p class="mt-2 text-sm text-[#1F3326]/75">Bottom of the High Street, feet from Broadstairs Harbour and sandy beaches.</p>
+          </div>
+          <div class="rounded-2xl bg-white p-6 shadow-sm">
+            <span class="text-xs font-bold uppercase text-[#C49A45]">May 2023</span>
+            <h3 class="mt-2 font-serif-display text-2xl font-semibold">A New Chapter</h3>
+            <p class="mt-2 text-sm text-[#1F3326]/75">Maria steps into ownership, preserving cherished recipes while growing tea room & buffet services.</p>
+          </div>
+          <div class="rounded-2xl bg-white p-6 shadow-sm">
+            <span class="text-xs font-bold uppercase text-[#C49A45]">Craft</span>
+            <h3 class="mt-2 font-serif-display text-2xl font-semibold">Baked From Scratch</h3>
+            <p class="mt-2 text-sm text-[#1F3326]/75">Daily speciality spelt loaves, quiches, pies, scones, and rotating homemade cakes.</p>
+          </div>
+          <div class="rounded-2xl bg-white p-6 shadow-sm">
+            <span class="text-xs font-bold uppercase text-[#C49A45]">Welcome</span>
+            <h3 class="mt-2 font-serif-display text-2xl font-semibold">Dog Friendly</h3>
+            <p class="mt-2 text-sm text-[#1F3326]/75">Open 7 days a week with a warm welcome for every visitor—including four-legged guests.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MENU -->
+    <section id="page-menu" class="page-view py-20">
+      <div class="mx-auto max-w-6xl px-6">
+        <span class="text-xs font-semibold uppercase tracking-[0.28em] text-[#5C4033]">Official Bakehouse & Tea Room Menu</span>
+        <h1 class="mt-3 font-serif-display text-5xl font-semibold">Our Menu</h1>
+        <p class="mt-3 max-w-3xl text-xs leading-relaxed text-[#1F3326]/75">
+          Everything is produced in-house. Gluten-free bread is available for sandwiches (not homemade), however we are not a gluten-free bakery and due to our small workspace there is a risk of cross-contamination. Homemade cakes may vary daily.
+        </p>
+        <div id="menu-filters" class="mt-7 flex flex-wrap gap-2"></div>
+        <div id="menu-grid" class="mt-8 grid gap-5 md:grid-cols-2"></div>
+      </div>
+    </section>
+
+    <!-- 4. BAKERY & SIGNATURE COLLECTION (Interactive 360° 3D Spelt Loaf) -->
+    <section id="page-bakery-collection" class="page-view py-20">
+      <div class="mx-auto max-w-7xl px-6">
+        <span class="text-xs font-semibold uppercase tracking-[0.28em] text-[#5C4033]">Interactive 3D Exhibition</span>
+        <h1 class="mt-3 font-serif-display text-5xl font-semibold">Bakery & Signature Collection</h1>
+        <div class="mt-8 grid items-center gap-10 rounded-3xl bg-[#F2E9D8] p-8 lg:grid-cols-2">
+          <div class="relative h-[400px] w-full overflow-hidden rounded-2xl bg-[#FAF6EE] shadow-inner">
+            <canvas id="spelt-3d-canvas" class="h-full w-full"></canvas>
+            <span class="pointer-events-none absolute bottom-3 left-3 rounded-full bg-[#1F3326]/80 px-3 py-1 text-[11px] text-[#FAF6EE]">
+              Drag to rotate 360° · Scroll to zoom
+            </span>
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-[#C49A45]">Daily Bakehouse Favourite</span>
+            <h2 class="mt-2 font-serif-display text-4xl font-semibold">Speciality Baked Spelt Bread</h2>
+            <p class="mt-4 text-base text-[#1F3326]/80">
+              Baked fresh every morning before 6:00am. Rotate the 3D loaf to inspect its golden crust and flour finish, or visit 15 High Street to pre-order yours.
+            </p>
+          </div>
+        </div>
+        <div id="collection-grid" class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- 5. AFTERNOON TEA -->
+    <section id="page-afternoon-tea" class="page-view py-20">
+      <div class="mx-auto max-w-6xl px-6">
+        <div class="grid items-center gap-10 lg:grid-cols-2">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-[0.28em] text-[#5C4033]">Tea Room · Broadstairs</span>
+            <h1 class="mt-3 font-serif-display text-5xl font-semibold">Afternoon Tea & Cream Tea</h1>
+            <div class="mt-6 space-y-4">
+              <div class="rounded-2xl bg-[#F2E9D8] p-6">
+                <div class="flex justify-between">
+                  <h2 class="font-serif-display text-2xl font-semibold">Afternoon Tea</h2>
+                  <span class="font-serif-display text-2xl font-bold text-[#5C4033]">£15.95</span>
+                </div>
+                <p class="mt-2 text-sm text-[#1F3326]/80">
+                  Choice of sandwich/roll/baguette, one homebaked cake from our counter, freshly prepared scone with jam & clotted cream, and pot of tea or freshly ground coffee.
+                </p>
+              </div>
+              <div class="rounded-2xl border border-[#1F3326]/15 bg-white p-6">
+                <div class="flex justify-between">
+                  <h2 class="font-serif-display text-2xl font-semibold">Cream Tea</h2>
+                  <span class="font-serif-display text-2xl font-bold text-[#5C4033]">£5.50</span>
+                </div>
+                <p class="mt-2 text-sm text-[#1F3326]/80">Freshly prepared fruit/plain scone with jam & clotted cream plus pot of tea or coffee.</p>
+              </div>
+            </div>
+          </div>
+          <div class="h-[360px] overflow-hidden rounded-3xl bg-[#1F3326]">
+            <canvas id="teapot-3d-canvas" class="h-full w-full"></canvas>
+          </div>
+        </div>
+
+        <div class="mt-14 rounded-3xl bg-[#F2E9D8] p-8">
+          <h2 class="font-serif-display text-3xl font-semibold">Request an Afternoon Tea Table</h2>
+          <p class="mt-1 text-xs text-[#1F3326]/75">Enquiries remain pending until confirmed directly by Maria and our team.</p>
+          <form onsubmit="submitEnquiry(event, 'afternoon_tea')" class="mt-6 grid gap-4 sm:grid-cols-2">
+            <input name="customer_name" required placeholder="Your Name *" class="rounded-xl border bg-white px-4 py-3 text-sm" />
+            <input name="email" type="email" required placeholder="Email Address *" class="rounded-xl border bg-white px-4 py-3 text-sm" />
+            <input name="phone" required placeholder="Phone Number *" class="rounded-xl border bg-white px-4 py-3 text-sm" />
+            <input name="guest_count" type="number" min="1" required placeholder="Number of Guests *" class="rounded-xl border bg-white px-4 py-3 text-sm" />
+            <input name="preferred_date" type="date" required class="rounded-xl border bg-white px-4 py-3 text-sm" />
+            <input name="preferred_time" type="time" min="08:00" max="15:30" required class="rounded-xl border bg-white px-4 py-3 text-sm" />
+            <textarea name="notes" rows="3" placeholder="Dietary requirements or special requests..." class="rounded-xl border bg-white px-4 py-3 text-sm sm:col-span-2"></textarea>
+            <button type="submit" class="rounded-full bg-[#1F3326] py-3.5 text-sm font-semibold text-[#FAF6EE] sm:col-span-2">Request Table Reservation</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CATERING & EVENTS -->
+    <section id="page-catering" class="page-view py-20">
+      <div class="mx-auto max-w-6xl px-6">
+        <span class="text-xs font-semibold uppercase tracking-[0.28em] text-[#5C4033]">Weddings · Parties · Business Meetings</span>
+        <h1 class="mt-3 font-serif-display text-5xl font-semibold">Catering & Event Buffets</h1>
+        <p class="mt-4 max-w-2xl text-base text-[#1F3326]/80">
+          Bespoke sweet and savoury buffet platters prepared freshly in-house, starting from <strong>£8.50 per head</strong>.
+        </p>
+        <div class="mt-10 rounded-3xl bg-[#F2E9D8] p-8">
+          <h2 class="font-serif-display text-3xl font-semibold">Let’s Make Your Event Special.</h2>
+          <p class="mt-1 text-xs text-[#1F3326]/75">Availability and final pricing are confirmed upon consultation.</p>
+          <form onsubmit="submitEnquiry(event, 'catering')" class="mt-6 grid gap-4 sm:grid-cols-2">
+            <input name="customer_name" required placeholder="Your Name *" class="rounded-xl border bg-white px-4 py-3 text-sm" />
+            <input name="email" type="email" required placeholder="Email Address *" class="rounded-xl border bg-white px-4 py-3 text-sm" />
+            <input name="phone" required placeholder="Phone Number *" class="rounded-xl border bg-white px-4 py-3 text-sm" />
+            <input name="guest_count" type="number" min="5" required placeholder="Estimated Guests *" class="rounded-xl border bg-white px-4 py-3 text-sm" />
+            <select name="event_type" required class="rounded-xl border bg-white px-4 py-3 text-sm">
+              <option value="">Select Event Type *</option>
+              <option value="Wedding">Wedding</option>
+              <option value="Birthday Celebration">Birthday Celebration</option>
+              <option value="Business Meeting">Business Meeting</option>
+              <option value="Private Party">Private Party</option>
+            </select>
+            <input name="preferred_date" type="date" required class="rounded-xl border bg-white px-4 py-3 text-sm" />
+            <textarea name="notes" rows="3" placeholder="Buffet preferences & dietary notes..." class="rounded-xl border bg-white px-4 py-3 text-sm sm:col-span-2"></textarea>
+            <button type="submit" class="rounded-full bg-[#1F3326] py-3.5 text-sm font-semibold text-[#FAF6EE] sm:col-span-2">Send Catering Enquiry</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. GALLERY -->
+    <section id="page-gallery" class="page-view py-20">
+      <div class="mx-auto max-w-7xl px-6">
+        <h1 class="font-serif-display text-5xl font-semibold">Gallery</h1>
+        <div id="gallery-filters" class="mt-6 flex flex-wrap gap-2"></div>
+        <div id="gallery-grid" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- 8. VISIT US / CONTACT -->
+    <section id="page-visit-us" class="page-view py-20">
+      <div class="mx-auto max-w-6xl px-6">
+        <h1 class="font-serif-display text-5xl font-semibold">Visit Us & Contact</h1>
+        <div class="mt-8 grid gap-8 lg:grid-cols-2">
+          <div class="space-y-6">
+            <div class="rounded-3xl bg-[#F2E9D8] p-8 text-sm space-y-2">
+              <h2 class="font-serif-display text-2xl font-semibold">The New Old Bakehouse</h2>
+              <p>15 High Street, Broadstairs, Kent CT10 1LP, United Kingdom</p>
+              <p>Phone: <a href="tel:+441843867398" class="font-semibold underline">01843 867398</a></p>
+              <p>Email: <a href="mailto:thenewoldbakehouse@gmail.com" class="font-semibold underline">thenewoldbakehouse@gmail.com</a></p>
+              <p class="pt-2 font-semibold">🐾 Dogs are always welcome inside our tea room.</p>
+              <a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=15+High+Street+Broadstairs+CT10+1LP+UK" class="mt-4 inline-block rounded-full bg-[#1F3326] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#FAF6EE]">
+                Get Directions
+              </a>
+            </div>
+            <div class="rounded-3xl border bg-white p-8 text-sm space-y-2">
+              <h2 class="font-serif-display text-2xl font-semibold">Opening Hours</h2>
+              <div class="flex justify-between border-b pb-2"><span>Bakery (Mon–Sat)</span><span>6:00am – 4:00pm</span></div>
+              <div class="flex justify-between border-b pb-2"><span>Bakery (Sunday)</span><span>6:00am – 3:00pm*</span></div>
+              <div class="flex justify-between border-b pb-2"><span>Tea Room (Mon–Sat)</span><span>8:00am – 4:00pm</span></div>
+              <div class="flex justify-between pb-1"><span>Tea Room (Sunday)</span><span>8:00am – 3:00pm*</span></div>
+              <p class="text-xs text-[#1F3326]/70">*We close one hour earlier on Sundays during the winter months.</p>
+            </div>
+          </div>
+          <div class="rounded-3xl bg-[#F2E9D8] p-8">
+            <h2 class="font-serif-display text-2xl font-semibold">Send a Message or Pre-Order Enquiry</h2>
+            <form onsubmit="submitEnquiry(event, 'contact')" class="mt-5 space-y-4">
+              <input name="customer_name" required placeholder="Your Name *" class="w-full rounded-xl border bg-white px-4 py-3 text-sm" />
+              <input name="email" type="email" required placeholder="Email Address *" class="w-full rounded-xl border bg-white px-4 py-3 text-sm" />
+              <input name="phone" required placeholder="Phone Number *" class="w-full rounded-xl border bg-white px-4 py-3 text-sm" />
+              <textarea name="notes" rows="4" required placeholder="Your enquiry or bakery pre-order..." class="w-full rounded-xl border bg-white px-4 py-3 text-sm"></textarea>
+              <button type="submit" class="w-full rounded-full bg-[#1F3326] py-3.5 text-sm font-semibold text-[#FAF6EE]">Send Message</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAFF ADMIN PREVIEW -->
+    <section id="page-admin" class="page-view py-20">
+      <div class="mx-auto max-w-5xl px-6">
+        <div class="flex items-center justify-between">
+          <h1 class="font-serif-display text-4xl font-semibold">Staff Admin Preview (Local Demo)</h1>
+          <button onclick="localStorage.removeItem('bakehouse_enquiries'); renderAdmin()" class="text-xs underline">Clear Demo Submissions</button>
+        </div>
+        <p class="mt-2 text-sm text-[#1F3326]/75">Submissions sent from Afternoon Tea, Catering, or Visit Us appear below in this preview.</p>
+        <div id="admin-list" class="mt-6 space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-[#1F3326]/10 bg-[#1F3326] py-12 text-[#F2E9D8]">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-6 text-sm">
+      <div>
+        <p class="font-serif-display text-2xl text-[#FAF6EE]">The New Old Bakehouse</p>
+        <p class="text-xs text-[#F2E9D8]/70">15 High Street, Broadstairs, Kent CT10 1LP · 01843 867398</p>
+      </div>
+      <div class="flex gap-5 text-xs">
+        <a href="https://www.instagram.com/the.new.old.bakehouse/" target="_blank" rel="noreferrer" class="hover:text-[#C49A45]">Instagram</a>
+        <a href="https://www.facebook.com/p/The-New-Old-Bakehouse-100092305523090/" target="_blank" rel="noreferrer" class="hover:text-[#C49A45]">Facebook</a>
+        <a href="#admin" onclick="navigate('admin')" class="text-[#93B48B] underline">Staff Admin Preview</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" onclick="this.classList.add('hidden')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-6">
+    <div class="max-w-xl rounded-2xl bg-[#FAF6EE] p-6 text-center">
+      <h3 id="lightbox-title" class="font-serif-display text-2xl font-semibold"></h3>
+      <p id="lightbox-cat" class="mt-1 text-xs uppercase tracking-widest text-[#5C4033]"></p>
+    </div>
+  </div>
+
+  <script>
+    // Verified Brand Data
+    const SIGNATURES = [
+      { name: 'Speciality Spelt Bread', sub: 'Daily Baked Heritage Loaf', desc: 'Our daily bakehouse favourite baked fresh before 6am.' },
+      { name: 'Bakewell Tart', sub: 'British Classic', desc: 'Crisp shortcrust pastry with jam and almond frangipane.' },
+      { name: 'Gypsy Tart', sub: 'Kentish Speciality', desc: 'Silky caramelised muscovado filling in crisp pastry.' },
+      { name: 'Coffee & Walnut Cake', sub: 'Tea Room Favourite', desc: 'Freshly baked espresso sponge with walnut buttercream.' },
+      { name: 'Portuguese Tart', sub: 'Menu v4 · £3.80', desc: 'Flaky laminated pastry with blistered vanilla custard.' },
+      { name: 'Homemade Scones', sub: 'Cream Tea £5.50', desc: 'Served with jam & clotted cream, or savoury Cheese Scone (£4.00).' },
+    ];
+
+    const MENU_DATA = [
+      { cat: 'breakfast', name: 'Full English Breakfast', desc: 'Grilled bacon, sausage, scrambled or fried egg, beans, mushrooms, tomatoes & toast.', price: 'Ask In-Store' },
+      { cat: 'breakfast', name: 'Vegan Breakfast', desc: 'Vegan sausage, grilled tomatoes, mushrooms & toast.', price: 'Ask In-Store' },
+      { cat: 'breakfast', name: 'Continental Croissant & Breakfast Rolls', desc: 'Fresh croissants, bacon, sausage or egg rolls (till 11am).', price: 'Ask In-Store' },
+      { cat: 'breakfast', name: 'Avocado on Toast', desc: 'Fresh bakehouse toast with avocado & optional fried egg.', price: 'Ask In-Store' },
+      { cat: 'bakery_cakes', name: 'Apple Turnover (V)(EF)', desc: 'Flaky pastry filled with spiced cooked apples.', price: '£3.80' },
+      { cat: 'bakery_cakes', name: 'Eccles Cake (V)(EF)(DF)', desc: 'Traditional flaky currant pastry.', price: '£3.80' },
+      { cat: 'bakery_cakes', name: 'Portuguese Tart (V)', desc: 'Caramelised egg custard pastry.', price: '£3.80' },
+      { cat: 'bakery_cakes', name: 'Chocolate Caramel Shortbread (V)', desc: 'Buttery shortbread, caramel & chocolate.', price: '£4.00' },
+      { cat: 'bakery_cakes', name: 'Chocolate Shortbread (V)', desc: 'Rich homemade chocolate shortbread.', price: '£3.80' },
+      { cat: 'bakery_cakes', name: 'Bakewell Tart, Gypsy Tart & Coffee & Walnut Cake', desc: 'Rotating daily specials—contact 01843 867398 for today’s counter.', price: 'Daily Special' },
+      { cat: 'light_lunches', name: 'Quiche of the Day & Salad', desc: 'Mediterranean, Cheese & Onion, or Ham with homemade coleslaw.', price: '£7.95' },
+      { cat: 'light_lunches', name: 'Selection of Hot Pies', desc: 'Subject to daily availability, with salad & coleslaw.', price: '£7.95' },
+      { cat: 'light_lunches', name: 'Welsh Rarebit with Side Salad (V)', desc: 'Single £4.95 · Double £6.95.', price: '£4.95 / £6.95' },
+      { cat: 'light_lunches', name: "Ploughman's, Soup, Jacket Potatoes & Sandwiches", desc: 'Homecooked Ham, Brie & Cheddar, Fish, BLT, Tuna, Chicken. GF bread available.', price: 'Ask In-Store' },
+      { cat: 'drinks', name: 'Mug or Pot of Tea', desc: 'Yorkshire, English Breakfast, Earl Grey, Fruit, Chai, Peppermint & more.', price: 'Mug £2.00' },
+      { cat: 'drinks', name: 'Coffee, Hot Chocolate & Iced Coffee', desc: 'Freshly ground coffee. Soya, Oat & Almond milk (+65p).', price: 'Ask In-Store' },
+      { cat: 'drinks', name: 'Selection of Flavoured Sparkling Waters', desc: 'Chilled sparkling waters & soft drinks.', price: '£2.75' },
+      { cat: 'afternoon_tea', name: 'Traditional Afternoon Tea', desc: 'Sandwich/roll/baguette, homebaked cake, scone with jam & cream, tea or coffee.', price: '£15.95' },
+      { cat: 'afternoon_tea', name: 'Cream Tea', desc: 'Scone with jam & clotted cream plus pot of tea or coffee.', price: '£5.50' },
+      { cat: 'afternoon_tea', name: 'Cheese Scone (V) / Fruit Scone (V)', desc: 'Cheese Scone £4.00 · Fruit Scone £3.00–£3.95 · Tea Cake £2.95–£3.45.', price: '£2.95 – £4.00' },
+    ];
+
+    const GALLERY_DATA = [
+      { title: 'Broadstairs High Street Storefront', cat: 'Inside the Bakehouse' },
+      { title: 'Speciality Spelt & Heritage Loaves', cat: 'Bread' },
+      { title: 'Golden Quiches From the Oven', cat: 'Food & Drinks' },
+      { title: 'Star-Crusted Handmade Pies', cat: 'Freshly Baked' },
+      { title: 'Crumble & Chocolate Frosted Muffins', cat: 'Cakes & Pastries' },
+      { title: 'Fresh Fruit Tarts & Cream Teas', cat: 'Afternoon Tea' },
+    ];
+
+    // Router
+    function navigate(route) {
+      document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('page-' + route) || document.getElementById('page-home');
+      target.classList.add('active');
+      document.querySelectorAll('.nav-link').forEach(a => {
+        a.classList.toggle('active', a.dataset.route === route);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (route === 'admin') renderAdmin();
+      if (route === 'bakery-collection' && !window._speltInit) initSpeltViewer();
+      if (route === 'afternoon-tea' && !window._teaInit) initTeapotViewer();
+    }
+
+    function toggleMobileMenu(show) {
+      const m = document.getElementById('mobile-menu');
+      m.classList.toggle('hidden', !show);
+      m.classList.toggle('flex', show);
+    }
+
+    // Render Signature Cards
+    const sigHtml = SIGNATURES.map(s => `
+      <div class="rounded-2xl bg-[#FAF6EE] p-6 shadow-sm border border-[#1F3326]/10">
+        <p class="text-xs uppercase tracking-widest text-[#93B48B] font-semibold">${s.sub}</p>
+        <h3 class="mt-1 font-serif-display text-2xl font-semibold">${s.name}</h3>
+        <p class="mt-2 text-sm text-[#1F3326]/75">${s.desc}</p>
+      </div>
+    `).join('');
+    document.getElementById('home-signature-grid').innerHTML = sigHtml;
+    document.getElementById('collection-grid').innerHTML = sigHtml;
+
+    // Menu Filters
+    const menuCats = [
+      ['all', 'Full Menu'], ['breakfast', 'Breakfast'], ['bakery_cakes', 'Bakery & Cakes'],
+      ['light_lunches', 'Light Lunches'], ['drinks', 'Drinks'], ['afternoon_tea', 'Afternoon Tea']
+    ];
+    let activeMenuCat = 'all';
+    function renderMenu() {
+      document.getElementById('menu-filters').innerHTML = menuCats.map(([id, label]) => `
+        <button onclick="activeMenuCat='${id}'; renderMenu()" class="rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider ${activeMenuCat === id ? 'bg-[#1F3326] text-[#FAF6EE]' : 'bg-[#F2E9D8] text-[#1F3326]'}">${label}</button>
+      `).join('');
+      const items = activeMenuCat === 'all' ? MENU_DATA : MENU_DATA.filter(i => i.cat === activeMenuCat);
+      document.getElementById('menu-grid').innerHTML = items.map(i => `
+        <div class="rounded-2xl border border-[#1F3326]/10 bg-white p-6 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="font-serif-display text-2xl font-semibold">${i.name}</h3>
+            <span class="shrink-0 rounded-full bg-[#F2E9D8] px-3 py-1 text-xs font-semibold">${i.price}</span>
+          </div>
+          <p class="mt-2 text-sm text-[#1F3326]/75">${i.desc}</p>
+        </div>
+      `).join('');
+    }
+    renderMenu();
+
+    // Gallery Filters
+    const galCats = ['All', 'Freshly Baked', 'Cakes & Pastries', 'Afternoon Tea', 'Bread', 'Inside the Bakehouse', 'Food & Drinks'];
+    let activeGalCat = 'All';
+    function renderGallery() {
+      document.getElementById('gallery-filters').innerHTML = galCats.map(c => `
+        <button onclick="activeGalCat='${c}'; renderGallery()" class="rounded-full px-4 py-2 text-xs font-semibold ${activeGalCat === c ? 'bg-[#1F3326] text-[#FAF6EE]' : 'bg-[#F2E9D8] text-[#1F3326]'}">${c}</button>
+      `).join('');
+      const items = activeGalCat === 'All' ? GALLERY_DATA : GALLERY_DATA.filter(g => g.cat === activeGalCat);
+      document.getElementById('gallery-grid').innerHTML = items.map(g => `
+        <button onclick="openLightbox('${g.title.replace(/'/g, "\\'")}', '${g.cat}')" class="rounded-2xl border border-[#1F3326]/10 bg-white p-6 text-left hover:shadow-md transition">
+          <div class="h-44 rounded-xl bg-[#93B48B]/20 flex items-center justify-center font-serif-display text-xl text-[#1F3326]/70">${g.cat}</div>
+          <p class="mt-4 text-xs uppercase tracking-widest text-[#5C4033]">${g.cat}</p>
+          <p class="font-serif-display text-2xl font-semibold">${g.title}</p>
+        </button>
+      `).join('');
+    }
+    renderGallery();
+
+    function openLightbox(title, cat) {
+      document.getElementById('lightbox-title').textContent = title;
+      document.getElementById('lightbox-cat').textContent = cat;
+      document.getElementById('lightbox').classList.remove('hidden');
+      document.getElementById('lightbox').classList.add('flex');
+    }
+
+    // Enquiry Form Preview Storage
+    function submitEnquiry(e, type) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const entry = Object.fromEntries(fd.entries());
+      entry.type = type;
+      entry.status = 'pending';
+      entry.created_at = new Date().toLocaleString();
+      const list = JSON.parse(localStorage.getItem('bakehouse_enquiries') || '[]');
+      list.unshift(entry);
+      localStorage.setItem('bakehouse_enquiries', JSON.stringify(list));
+      e.target.reset();
+      alert('Enquiry saved in preview! Note: bookings are pending until confirmed by The New Old Bakehouse. Check the Staff Admin Preview link in the footer to view it.');
+    }
+
+    function renderAdmin() {
+      const list = JSON.parse(localStorage.getItem('bakehouse_enquiries') || '[]');
+      const el = document.getElementById('admin-list');
+      el.innerHTML = list.length
+        ? list.map(i => `
+            <div class="rounded-2xl border bg-white p-5">
+              <span class="text-xs font-bold uppercase text-[#5C4033]">${i.type} · ${i.status} · ${i.created_at}</span>
+              <h3 class="font-serif-display text-xl font-semibold">${i.customer_name} (${i.phone})</h3>
+              <p class="text-sm text-[#1F3326]/75">${i.email} ${i.preferred_date ? '· Date: ' + i.preferred_date : ''} ${i.guest_count ? '· Guests: ' + i.guest_count : ''}</p>
+              ${i.notes ? `<p class="mt-1 text-sm">${i.notes}</p>` : ''}
+            </div>
+          `).join('')
+        : '<p class="text-sm text-[#1F3326]/70">No demo submissions yet. Submit an Afternoon Tea, Catering, or Contact form to test.</p>';
+    }
+
+    // Scroll Progress
+    window.addEventListener('scroll', () => {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      document.getElementById('scroll-progress').style.width = (total > 0 ? (window.scrollY / total) * 100 : 0) + '%';
+    });
+
+    // Three.js Scenes (r128 Safe Procedural PBR)
+    function initHero3D() {
+      if (typeof THREE === 'undefined') return;
+      const canvas = document.getElementById('hero-3d-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, canvas.clientWidth / canvas.clientHeight, 0.1, 50);
+      camera.position.set(0, 1.3, 5.4);
+
+      scene.add(new THREE.AmbientLight(0xfff4df, 0.7));
+      const sun = new THREE.DirectionalLight(0xffe7ba, 1.8);
+      sun.position.set(4, 6, 4);
+      scene.add(sun);
+
+      const heroGroup = new THREE.Group();
+      heroGroup.position.set(1.1, -0.2, 0);
+
+      // Artisan Spelt Loaf
+      const loaf = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 48, 32),
+        new THREE.MeshStandardMaterial({ color: 0xb9773b, roughness: 0.78 })
+      );
+      loaf.scale.set(1.35, 0.72, 1.0);
+      heroGroup.add(loaf);
+
+      // Flour Dust Cap
+      const flour = new THREE.Mesh(
+        new THREE.SphereGeometry(0.92, 32, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: 0.95, transparent: true, opacity: 0.38 })
+      );
+      flour.position.y = 0.52;
+      flour.scale.set(1.05, 0.2, 0.8);
+      heroGroup.add(flour);
+
+      // Croissant
+      const croissant = new THREE.Mesh(
+        new THREE.TorusGeometry(0.42, 0.18, 20, 32, Math.PI * 1.15),
+        new THREE.MeshStandardMaterial({ color: 0xcf8b3c, roughness: 0.5 })
+      );
+      croissant.position.set(-1.9, 0.4, 0.3);
+      croissant.rotation.set(0.4, 0.5, 0.2);
+      heroGroup.add(croissant);
+
+      // Afternoon Tea Stand
+      const stand = new THREE.Group();
+      stand.position.set(1.85, -0.25, -0.3);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.35, 16), new THREE.MeshStandardMaterial({ color: 0xc49a45, metalness: 0.8, roughness: 0.25 }));
+      rod.position.y = 0.6;
+      stand.add(rod);
+      [0.1, 0.8].forEach((y, idx) => {
+        const plate = new THREE.Mesh(
+          new THREE.CylinderGeometry(idx === 0 ? 0.8 : 0.55, idx === 0 ? 0.6 : 0.4, 0.06, 32),
+          new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.2 })
+        );
+        plate.position.y = y;
+        stand.add(plate);
+      });
+      heroGroup.add(stand);
+
+      // Floating Flour Particles
+      const count = 140;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count * 3; i++) positions[i] = (Math.random() - 0.5) * 7;
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xf5ead4, size: 0.045, transparent: true, opacity: 0.6 }));
+      scene.add(particles);
+      scene.add(heroGroup);
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 0.5;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 0.25;
+      });
+
+      window.addEventListener('resize', () => {
+        if (!canvas.clientWidth) return;
+        camera.aspect = canvas.clientWidth / canvas.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        heroGroup.rotation.y = Math.sin(t * 0.35) * 0.2 + mouseX;
+        heroGroup.rotation.x = mouseY;
+        croissant.position.y = 0.4 + Math.sin(t * 1.4) * 0.08;
+        particles.rotation.y = t * 0.04;
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    function initSpeltViewer() {
+      window._speltInit = true;
+      const canvas = document.getElementById('spelt-3d-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(36, canvas.clientWidth / canvas.clientHeight, 0.1, 30);
+      camera.position.set(2.4, 1.5, 3.0);
+      scene.add(new THREE.AmbientLight(0xfff7ea, 0.8));
+      const d = new THREE.DirectionalLight(0xffe3b3, 1.6);
+      d.position.set(4, 5, 3);
+      scene.add(d);
+
+      const loaf = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshStandardMaterial({ color: 0xb37037, roughness: 0.82 }));
+      loaf.scale.set(1.4, 0.76, 1.02);
+      scene.add(loaf);
+
+      const controls = new THREE.OrbitControls(camera, canvas);
+      controls.enablePan = false;
+      controls.autoRotate = true;
+      function loop() {
+        requestAnimationFrame(loop);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      loop();
+    }
+
+    function initTeapotViewer() {
+      window._teaInit = true;
+      const canvas = document.getElementById('teapot-3d-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, canvas.clientWidth / canvas.clientHeight, 0.1, 30);
+      camera.position.set(0, 1.0, 3.6);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      const d = new THREE.DirectionalLight(0xffe9c2, 1.7);
+      d.position.set(3, 4, 3);
+      scene.add(d);
+
+      const pot = new THREE.Group();
+      pot.add(new THREE.Mesh(new THREE.SphereGeometry(0.82, 32, 32), new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.18 })));
+      pot.add(new THREE.Mesh(new THREE.CylinderGeometry(0.83, 0.83, 0.14, 32), new THREE.MeshStandardMaterial({ color: 0x93b48b, roughness: 0.25 })));
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), new THREE.MeshStandardMaterial({ color: 0xc49a45, metalness: 0.8, roughness: 0.2 }));
+      knob.position.y = 0.88;
+      pot.add(knob);
+      const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.13, 0.68, 16), new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.18 }));
+      spout.position.set(0.88, 0.15, 0);
+      spout.rotation.z = -0.65;
+      pot.add(spout);
+      scene.add(pot);
+
+      const clock = new THREE.Clock();
+      function loop() {
+        requestAnimationFrame(loop);
+        pot.rotation.y = Math.sin(clock.getElapsedTime() * 0.5) * 0.45;
+        renderer.render(scene, camera);
+      }
+      loop();
+    }
+
+    initHero3D();
+  </script>
+</body>
+</html>
